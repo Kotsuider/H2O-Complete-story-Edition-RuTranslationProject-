@@ -2,13 +2,13 @@
 """CLI utility for Ethornell (BGI) visual novel script localization.
 Matches VNTextPatch usage:
   python ethornell_tool.py extractlocal <infile|infolder> <scriptfile.xlsx>
-  python ethornell_tool.py insertlocal <infile|infolder> <scriptfile.xlsx> <outfile|outfolder> [sjis_ext.bin]
+  python ethornell_tool.py insertlocal <infile|infolder> <xlsx|md|mdfolder> <outfile|outfolder> [sjis_ext.bin]
 """
 
 import os
 import sys
 import argparse
-from typing import List, Dict
+from pathlib import Path
 
 # Fix Windows console UTF-8 output if needed
 if sys.platform == "win32":
@@ -28,6 +28,8 @@ from ethornell_py import (
     ProportionalWordWrapper,
     NoOpWordWrapper
 )
+from ethornell_py.markdown_io import read_markdown_strings
+from ru_f_translate import apply_ru_f
 
 
 def extract_local(args):
@@ -117,6 +119,32 @@ def get_wrapper(args):
         raise ValueError(f"Unknown wrapper type: {wrapper_type}")
 
 
+def load_markdown_tables(table_path, input_path, scenario_paths):
+    source = Path(table_path)
+    tables = {}
+    errors = []
+    for file_path in scenario_paths:
+        relative = Path(file_path.name) if input_path.is_file() else file_path.relative_to(input_path)
+        if source.is_dir():
+            table = source / relative.with_suffix(".md")
+        elif input_path.is_file() or relative.with_suffix("") == Path(source.stem):
+            table = source
+        else:
+            continue
+        if not table.is_file():
+            continue
+        try:
+            script = EthornellScript(file_path.read_bytes())
+            tables[file_path] = read_markdown_strings(table, script.get_strings(), apply_ru_f)
+        except (OSError, ValueError) as error:
+            errors.append(str(error))
+    if errors:
+        raise ValueError("Markdown validation failed:\n" + "\n".join(errors))
+    if not tables:
+        raise ValueError(f"No matching Markdown table in {table_path} for {input_path}")
+    return tables
+
+
 def insert_local(args):
     input_path = os.path.abspath(args.input)
     text_path = os.path.abspath(args.table)
@@ -138,7 +166,20 @@ def insert_local(args):
         print(f"Error: Translation table {text_path} not found")
         sys.exit(1)
 
-    sheets_data = ExcelHandler.read_workbook(text_path)
+    markdown = os.path.isdir(text_path) or Path(text_path).suffix.lower() == ".md"
+    scenario_root = Path(input_path)
+    if scenario_root.is_file():
+        scenario_paths = [scenario_root]
+    elif scenario_root.is_dir():
+        scenario_paths = [Path(root) / file for root, _, files in os.walk(input_path) for file in files]
+    else:
+        raise ValueError(f"Input scenario path not found: {input_path}")
+
+    if markdown:
+        markdown_tables = load_markdown_tables(text_path, scenario_root, scenario_paths)
+        print(f"Validated Original columns for {len(markdown_tables)} Markdown tables")
+    else:
+        sheets_data = ExcelHandler.read_workbook(text_path)
     patched_count = 0
 
     if os.path.isfile(input_path):
@@ -146,9 +187,12 @@ def insert_local(args):
         script.load_file(input_path)
         base_name = os.path.splitext(os.path.basename(input_path))[0]
 
-        strings = sheets_data.get(base_name)
-        if not strings and len(sheets_data) == 1:
-            strings = next(iter(sheets_data.values()))
+        if markdown:
+            strings = markdown_tables[scenario_root]
+        else:
+            strings = sheets_data.get(base_name)
+            if not strings and len(sheets_data) == 1:
+                strings = next(iter(sheets_data.values()))
 
         if strings is None:
             print(f"Warning: No matching sheet for {base_name} found in {text_path}")
@@ -159,34 +203,31 @@ def insert_local(args):
         with open(output_path, "wb") as f:
             f.write(patched_bytes)
         print(f"Patched {input_path} -> {output_path}")
-    elif os.path.isdir(input_path):
+    else:
         os.makedirs(output_path, exist_ok=True)
-        for root, _, files in os.walk(input_path):
-            for file in files:
-                in_file_path = os.path.join(root, file)
-                rel_path = os.path.relpath(in_file_path, input_path)
-                out_file_path = os.path.join(output_path, rel_path)
-                os.makedirs(os.path.dirname(out_file_path), exist_ok=True)
+        for in_file_path in scenario_paths:
+            rel_path = in_file_path.relative_to(scenario_root)
+            out_file_path = Path(output_path) / rel_path
+            out_file_path.parent.mkdir(parents=True, exist_ok=True)
 
-                sheet_name = os.path.splitext(rel_path)[0].replace("\\", "/")
-                if len(sheet_name) > 31:
-                    sheet_name = sheet_name[-31:]
-
+            if markdown:
+                strings = markdown_tables.get(in_file_path)
+            else:
+                sheet_name = rel_path.with_suffix("").as_posix()[-31:]
                 strings = sheets_data.get(sheet_name)
-                if strings is not None:
-                    try:
-                        script = EthornellScript()
-                        script.load_file(in_file_path)
-                        patched_bytes = script.write_patched(strings, wrapper=wrapper, tunnel=tunnel)
-                        with open(out_file_path, "wb") as f:
-                            f.write(patched_bytes)
-                        print(f"Patched: {rel_path}")
-                        patched_count += 1
-                    except Exception as ex:
-                        print(f"Error patching {rel_path}: {ex}")
-                else:
-                    with open(in_file_path, "rb") as fin, open(out_file_path, "wb") as fout:
-                        fout.write(fin.read())
+            if strings is not None:
+                try:
+                    script = EthornellScript(in_file_path.read_bytes())
+                    patched_bytes = script.write_patched(strings, wrapper=wrapper, tunnel=tunnel)
+                    out_file_path.write_bytes(patched_bytes)
+                    print(f"Patched: {rel_path}")
+                    patched_count += 1
+                except Exception as error:
+                    if markdown:
+                        raise ValueError(f"Error patching {rel_path}: {error}") from error
+                    print(f"Error patching {rel_path}: {error}")
+            elif in_file_path != out_file_path:
+                out_file_path.write_bytes(in_file_path.read_bytes())
 
     table_bytes = tunnel.get_mapping_table()
     if table_bytes:
@@ -208,7 +249,7 @@ def main():
     # insertlocal
     p_insert = subparsers.add_parser("insertlocal", help="Insert translated strings into scenario file(s)")
     p_insert.add_argument("input", help="Input scenario file or folder")
-    p_insert.add_argument("table", help="Input Excel .xlsx translation table")
+    p_insert.add_argument("table", help="Input .xlsx workbook, .md table or directory of .md tables")
     p_insert.add_argument("output", help="Output patched scenario file or folder")
     p_insert.add_argument("sjis_ext", nargs="?", default=None, help="Optional sjis_ext.bin path")
 
@@ -226,7 +267,10 @@ def main():
     if args.command == "extractlocal":
         extract_local(args)
     elif args.command == "insertlocal":
-        insert_local(args)
+        try:
+            insert_local(args)
+        except ValueError as error:
+            parser.exit(1, f"{error}\n")
 
 
 if __name__ == "__main__":

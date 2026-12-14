@@ -297,7 +297,8 @@ def insert_choices(input_dir: str, output_dir: str, md_path: str, use_ruf: bool 
         replacements: List[List[bytes]] = []
 
         has_any_tl = False
-        for ch_idx, (_, _, count, opts) in enumerate(choices, 1):
+        for ch_idx, (op_start, _, _, opts) in enumerate(choices, 1):
+            is_menu_choice = data[op_start:op_start + 2] == b"\xb0\x00"
             ch_opts: List[bytes] = []
             for opt_idx, orig_bytes in enumerate(opts, 1):
                 key = f"{ch_idx}.{opt_idx}"
@@ -306,7 +307,11 @@ def insert_choices(input_dir: str, output_dir: str, md_path: str, use_ruf: bool 
                     has_any_tl = True
                     # Применяем кодировку шрифта RU_F
                     final_text = apply_ru_f(tl_text) if use_ruf else tl_text
-                    ch_opts.append(final_text.encode("cp932", errors="replace"))
+                    encoded_text = final_text.encode("cp932", errors="replace")
+                    # scrslct._bp выделяет 32 пикселя на каждую полную пару байтов.
+                    if is_menu_choice and len(encoded_text) % 2:
+                        encoded_text += b" "
+                    ch_opts.append(encoded_text)
                 else:
                     ch_opts.append(orig_bytes)
             replacements.append(ch_opts)

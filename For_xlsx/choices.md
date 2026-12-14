@@ -58,7 +58,7 @@
 |---|---|---|
 | 1.1 | Like Hayami-chan?    | Как Хаями? |
 | 1.2 | Like Hinata-chan?    | Как Хината? |
-| 1.3 | Like Yui?    | Как Табата? |
+| 1.3 | Like Yui?    | Как Юи? |
 | 1.4 | Like Hamaji-chan?    | Как Хамаджи? |
 
 ## old_hayami_08a

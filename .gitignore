@@ -118,3 +118,10 @@ For_xlsx/h2o_ruf.xlsx.bak
 TrnTools/UpdateManifest.ps1
 ПроверкаОбновленийПеревода.exe.before-mirrors.bak
 /outputs
+/scenario_rework
+/TEST
+games.json
+OpenBGI.cmd
+OpenBGI.exe
+/For_xlsx/h2o_full_ruf
+BGIError.txt

@@ -1,41 +1,41 @@
 {
-  "injector": {
-    "enable": true,
-    "target_module": "BGI.exe",
-    "print_loaded_modules": true
-  },
   "allocate_console": false,
-  "file_monitor": {
+  "character_substitution": {
     "enable": true,
-    "log_all": true,
+    "source_characters": "><+_#^@;",
+    "target_characters": "ÓÕ¹²É«»¡"
+  },
+  "file_monitor": {
     "actions": [
       {
         "pattern": "^(?:.*[\\\\/])?([a-zA-Z0-9_]+(\\._bp)?)$",
         "redirect": "patch/$1"
       }
-    ]
-  },
-  "character_substitution": {
+    ],
     "enable": true,
-    "source_characters": "><+%#^@;",
-    "target_characters": "ÓÕ¹²É«»¡"
+    "log_all": true
   },
   "font_manager": {
     "enable": true,
     "resource_files": [
       "OUCTSfontD1.ttf"
     ],
-    "spoof_enumeration": {
-      "enable": true,
-      "filter_pitch_and_family": 1,
-      "filter_charset": 1,
-      "spoof_charset": 128
-    },
     "spoof_creation": {
       "enable": true,
-      "override_face": "OUCTSfontD1",
-      "override_charset": 0
+      "override_charset": 0,
+      "override_face": "OUCTSfontD1"
+    },
+    "spoof_enumeration": {
+      "enable": true,
+      "filter_charset": 1,
+      "filter_pitch_and_family": 1,
+      "spoof_charset": 128
     }
+  },
+  "injector": {
+    "enable": true,
+    "print_loaded_modules": true,
+    "target_module": "BGI.exe"
   },
   "window_manager": {
     "enable": true,
