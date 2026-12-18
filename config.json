@@ -10,6 +10,10 @@
       {
         "pattern": "^(?:.*[\\\\/])?([a-zA-Z0-9_]+(\\._bp)?)$",
         "redirect": "patch/$1"
+      },
+      {
+        "pattern": "^(?:.*[\\\\/])?([dD][aA][tT][aA]00(?:[5-8][05]0|900)\\.[aA][rR][cC])$",
+        "redirect": "patch/$1"
       }
     ],
     "enable": true,
@@ -34,6 +38,9 @@
   },
   "injector": {
     "enable": true,
+    "load_modules": [
+      "bgi_lav_hook.dll"
+    ],
     "print_loaded_modules": true,
     "target_module": "BGI.exe"
   },

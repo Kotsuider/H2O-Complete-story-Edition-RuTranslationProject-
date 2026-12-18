@@ -7,9 +7,10 @@
 ## Переперепереперевод, вычитка вычитки и редактура 
 
 ![Карта сценариев](Map/scenarios.svg)
-Карта на 14.12.2026.\
+Карта на 18.12.2026.\
 Я абсолютно недоволен качеством перевода с английского с его артефактами и разорванными строками.  
-Сейчас идёт работа по переводу некоторых веток с японского вместо английского. Они ещё не интегрированы в патч. Состояние отражено на карте. 
+Состояние отражено на карте. Интегрировано в патч. 
+Добавил склейки и переходы на новый экран при переполнении. Позже добавлю возможность отключить всё это добро.
 
 ## Статус
 
@@ -19,10 +20,8 @@
 - [x] Полный перевод
 - [x] Перевод графики
 - [x] Редактура
-- [ ] вычитка (10%)
-- [ ] Перевод видео
-
-[Таблица с переводом](https://docs.google.com/spreadsheets/d/1W_IoG1-Khw1V3mISkmLECusFw5K96owc/edit?usp=sharing&ouid=103224880279791937700&rtpof=true&sd=true)
+- [ ] вычитка (30%)
+- [x] Перевод видео
 
 ## Установка
 1. Скачайте
@@ -37,6 +36,12 @@
 Запускаем `For_xlsx\build_patch.bat`. По умолчанию он читает Markdown-таблицы из `For_xlsx/h2o_full_ruf`. Для сборки из XLSX передайте путь к книге первым аргументом, например `For_xlsx\build_patch.bat For_xlsx\h2o_full_ruf.xlsx` из корня проекта.
 
 В Markdown приоритет текста — `TLE`, `Edit`, `TLC`, `TL`, затем оригинал. Сборщик сверяет оригинальные имена и реплики с `h2o_der` перед записью сценариев. Сохраняйте широкие пробелы `U+3000` и обозначайте обычные пробелы по краям ячейки как `&#32;`.
+
+Границы экранов задаются в [For_xlsx/page_breaks.txt](For_xlsx/page_breaks.txt). Запись `hamaji09:0110` открывает новый экран перед репликой с этим ID. `build_patch.bat` вставляет команду очистки перед именем и голосом этой реплики.
+
+Склейки задаются в [For_xlsx/scr.txt](For_xlsx/scr.txt). Например, `StartAS3:0439-0441` объединяет три исходные реплики в одну. Комментарий после `#` содержит номер карточки OpenBGI. Формулировки берутся из таблиц перевода.
+
+Склейки и переходы на новый экран включены по умолчанию. Передайте `--no-scr`, чтобы отключить склейки, и `--no-page-breaks`, чтобы отключить дополнительные переходы. Флаги можно передавать вместе. Оба конфига используют исходные ID реплик. Если переход стоит внутри склейки, сборка выдаёт ошибку с её диапазоном.
 
 Копируем файлы из `h2o_OUT` в `patch` и готово!
 
@@ -58,6 +63,10 @@ Copyright (c) arcusmaximus (https://github.com/arcusmaximus)
 * Distributed under the terms of the [MIT License](LICENSE).
 * Core asset-handling and parsing logic is based on VNTranslationTools by @arcusmaximus.
 
+### Portable Video Decoding (LAV Filters)
+* The `lav/` directory redistributes unmodified 32-bit binary builds of **[LAV Filters](https://github.com/Nevcairiel/LAVFilters)** (v0.83) by Hendrik Leppkes (Nevcairiel), loaded dynamically at runtime via `bgi_lav_hook.dll` for portable DirectShow H.264/AAC video playback without system-wide codec installation.
+* LAV Filters is licensed under the **GNU General Public License v2.0** — see [lav/COPYING](lav/COPYING). Full source code is available at https://github.com/Nevcairiel/LAVFilters.
+
 ---
 
 ## Credits & Acknowledgments
@@ -65,6 +74,7 @@ Copyright (c) arcusmaximus (https://github.com/arcusmaximus)
 * **Original Tooling:** Custom scripts and utilities designed to manage the translation workflow were written entirely from scratch by Kotsuider.
 * **BGI Engine Tooling:** Tools for parsing, text extraction, and injection compatible with the BGI/Ethornell engine were rewritten into Python by the author of this repository. The logic is deeply based on the **[VNTranslationTools](https://github.com/arcusmaximus/VNTranslationTools)** project by **[@arcusmaximus](https://github.com/arcusmaximus)**. Special thanks to @arcusmaximus for their invaluable research.
 * **Script Injection Framework:** Dynamic code injection and script loading into the game process utilize the **[UniversalInjectorFramework (UIF)](https://github.com/AtomCrafty/UniversalInjectorFramework)** developed by **[@AtomCrafty](https://github.com/AtomCrafty)**. Special thanks to the author for making this project public and providing invaluable research for the visual novel modding community.
+* **Portable Video Playback:** In-game H.264/AAC movie playback uses **[LAV Filters](https://github.com/Nevcairiel/LAVFilters)** (GPLv2) loaded portably via `bgi_lav_hook.dll`.
 
 ---
 

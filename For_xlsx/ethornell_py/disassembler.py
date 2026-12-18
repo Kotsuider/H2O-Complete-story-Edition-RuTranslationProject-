@@ -5,7 +5,7 @@ EthornellV0Disassembler.cs, and EthornellV1Disassembler.cs.
 import io
 import struct
 from enum import Enum
-from typing import List, Callable, Optional, NamedTuple
+from typing import List, Callable, Optional, NamedTuple, Tuple
 
 
 class ScriptStringType(Enum):
@@ -259,6 +259,17 @@ class BaseDisassembler:
 
 
 class EthornellV0Disassembler(BaseDisassembler):
+    def __init__(self, data: bytes):
+        super().__init__(data)
+        self.instructions: List[Tuple[int, int]] = []
+        self.code_addresses: List[Tuple[int, int]] = []
+
+    def read_code_address(self) -> int:
+        offset = self._stream.tell()
+        target = super().read_code_address()
+        self.code_addresses.append((offset, target))
+        return target
+
     @property
     def code_offset(self) -> int:
         return 0
@@ -270,6 +281,7 @@ class EthornellV0Disassembler(BaseDisassembler):
             if not raw_op or len(raw_op) < 2:
                 break
             opcode = struct.unpack('<H', raw_op)[0]
+            self.instructions.append((self._stream.tell() - 2, opcode))
 
             if opcode == 0x00A9:
                 count = struct.unpack('<i', self._stream.read(4))[0]

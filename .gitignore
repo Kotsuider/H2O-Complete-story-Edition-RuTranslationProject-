@@ -125,3 +125,6 @@ OpenBGI.cmd
 OpenBGI.exe
 /For_xlsx/h2o_full_ruf
 BGIError.txt
+/BACKUP_MOVIES_ARC
+bgi_lav_hook.log
+/For_xlsx/tests

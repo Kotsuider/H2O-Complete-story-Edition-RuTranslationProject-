@@ -7,6 +7,13 @@ from typing import Callable, List
 from .disassembler import ScriptString, ScriptStringType
 from .excel_io import EMPTY_TEXT_MARKER, join_names, split_names
 
+MARKDOWN_LINE_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)
+
+
+def decode_translation_breaks(text: str) -> str:
+    """Turn line breaks in edited Markdown cells into actual line endings."""
+    return MARKDOWN_LINE_BREAK.sub("\n", text)
+
 
 def decode_cell(cell: str) -> str:
     # Markdown adds ASCII padding around cells. A full-width space is text.
@@ -72,7 +79,10 @@ def read_markdown_strings(
         for index in translation_columns:
             translation = cells[index]
             if translation and (translation != "." or header[index] == "TL"):
-                text = "" if translation == EMPTY_TEXT_MARKER else convert_text(translation).replace("\n", "\r\n")
+                text = (
+                    "" if translation == EMPTY_TEXT_MARKER
+                    else convert_text(decode_translation_breaks(translation)).replace("\n", "\r\n")
+                )
                 break
         strings.append(ScriptString(text, ScriptStringType.Message))
     return strings

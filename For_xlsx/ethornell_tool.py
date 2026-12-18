@@ -29,6 +29,8 @@ from ethornell_py import (
     NoOpWordWrapper
 )
 from ethornell_py.markdown_io import read_markdown_strings
+from ethornell_py.page_breaks import insert_page_breaks, read_page_breaks
+from ethornell_py.scr import merge_messages, read_scr, validate_scr_size
 from ru_f_translate import apply_ru_f
 
 
@@ -145,6 +147,22 @@ def load_markdown_tables(table_path, input_path, scenario_paths):
     return tables
 
 
+def patch_scenario(path, strings, page_ids, scr_groups, wrapper, tunnel):
+    for first, last in scr_groups:
+        if any(first < number <= last for number in page_ids):
+            raise ValueError(f"Page break inside SCR range {first:04}-{last:04}")
+    # Clears add no dialogue IDs, so SCR can still use the original numbering.
+    data = insert_page_breaks(path.read_bytes(), page_ids)
+    merged_ids = []
+    if scr_groups:
+        data, strings, merged_ids = merge_messages(data, strings, scr_groups)
+    patched = EthornellScript(data).write_patched(strings, wrapper=wrapper, tunnel=tunnel)
+    validate_scr_size(patched, merged_ids)
+    if (page_ids or scr_groups) and len(patched) > 0x10000:
+        raise ValueError(f"Scenario with page breaks or SCR exceeds 64 KiB: {path}")
+    return patched
+
+
 def insert_local(args):
     input_path = os.path.abspath(args.input)
     text_path = os.path.abspath(args.table)
@@ -175,6 +193,18 @@ def insert_local(args):
     else:
         raise ValueError(f"Input scenario path not found: {input_path}")
 
+    page_breaks = read_page_breaks(Path(args.page_breaks)) if args.page_breaks else {}
+    scr = read_scr(Path(args.scr)) if args.scr else {}
+    source_keys = {
+        path: (path.relative_to(scenario_root) if scenario_root.is_dir() else Path(path.name)).with_suffix("").as_posix()
+        for path in scenario_paths
+    }
+    if scenario_root.is_dir():
+        for label, config in (("page-break", page_breaks), ("SCR", scr)):
+            unknown = config.keys() - set(source_keys.values())
+            if unknown:
+                raise ValueError(f"Unknown scenarios in {label} list: " + ", ".join(sorted(unknown)))
+
     if markdown:
         markdown_tables = load_markdown_tables(text_path, scenario_root, scenario_paths)
         print(f"Validated Original columns for {len(markdown_tables)} Markdown tables")
@@ -183,8 +213,8 @@ def insert_local(args):
     patched_count = 0
 
     if os.path.isfile(input_path):
-        script = EthornellScript()
-        script.load_file(input_path)
+        message_ids = page_breaks.get(source_keys[scenario_root], set())
+        scr_groups = scr.get(source_keys[scenario_root], [])
         base_name = os.path.splitext(os.path.basename(input_path))[0]
 
         if markdown:
@@ -195,10 +225,12 @@ def insert_local(args):
                 strings = next(iter(sheets_data.values()))
 
         if strings is None:
+            if scr_groups:
+                raise ValueError(f"No translation table for SCR scenario {scenario_root}")
             print(f"Warning: No matching sheet for {base_name} found in {text_path}")
             return
 
-        patched_bytes = script.write_patched(strings, wrapper=wrapper, tunnel=tunnel)
+        patched_bytes = patch_scenario(scenario_root, strings, message_ids, scr_groups, wrapper, tunnel)
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         with open(output_path, "wb") as f:
             f.write(patched_bytes)
@@ -209,6 +241,9 @@ def insert_local(args):
             rel_path = in_file_path.relative_to(scenario_root)
             out_file_path = Path(output_path) / rel_path
             out_file_path.parent.mkdir(parents=True, exist_ok=True)
+            key = source_keys[in_file_path]
+            message_ids = page_breaks.get(key, set())
+            scr_groups = scr.get(key, [])
 
             if markdown:
                 strings = markdown_tables.get(in_file_path)
@@ -217,17 +252,19 @@ def insert_local(args):
                 strings = sheets_data.get(sheet_name)
             if strings is not None:
                 try:
-                    script = EthornellScript(in_file_path.read_bytes())
-                    patched_bytes = script.write_patched(strings, wrapper=wrapper, tunnel=tunnel)
+                    patched_bytes = patch_scenario(in_file_path, strings, message_ids, scr_groups, wrapper, tunnel)
                     out_file_path.write_bytes(patched_bytes)
                     print(f"Patched: {rel_path}")
                     patched_count += 1
                 except Exception as error:
-                    if markdown:
+                    if markdown or message_ids or scr_groups:
                         raise ValueError(f"Error patching {rel_path}: {error}") from error
                     print(f"Error patching {rel_path}: {error}")
-            elif in_file_path != out_file_path:
-                out_file_path.write_bytes(in_file_path.read_bytes())
+            else:
+                if scr_groups:
+                    raise ValueError(f"No translation table for SCR scenario {rel_path}")
+                if in_file_path != out_file_path:
+                    out_file_path.write_bytes(in_file_path.read_bytes())
 
     table_bytes = tunnel.get_mapping_table()
     if table_bytes:
@@ -252,6 +289,8 @@ def main():
     p_insert.add_argument("table", help="Input .xlsx workbook, .md table or directory of .md tables")
     p_insert.add_argument("output", help="Output patched scenario file or folder")
     p_insert.add_argument("sjis_ext", nargs="?", default=None, help="Optional sjis_ext.bin path")
+    p_insert.add_argument("--page-breaks", help="Optional list of scenario:message IDs that start a new text screen")
+    p_insert.add_argument("--scr", help="Optional list of scenario:first-last dialogue ranges to merge")
 
     for p in [p_insert]:
         p.add_argument("--wrapper", choices=["proportional", "monospace", "none"], default="proportional",
