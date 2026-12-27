@@ -94,12 +94,12 @@ label="hinataafter"; fontsize=14; style="rounded,filled"; color="#d9e3ed"; fillc
 }
 subgraph cluster_7 {
 label="hinataother"; fontsize=14; style="rounded,filled"; color="#d9e3ed"; fillcolor="#fcf2e7"; margin=16;
-"hinataother01a" [label="hinataother01a", style="rounded,filled", URL="scripts/hinataother01a.md", target="_blank", tooltip="hinataother01a · текстовых команд: 484"];
-"hinataother01b" [label="hinataother01b", style="rounded,filled", URL="scripts/hinataother01b.md", target="_blank", tooltip="hinataother01b · текстовых команд: 353"];
-"hinataother02a" [label="hinataother02a", style="rounded,filled", URL="scripts/hinataother02a.md", target="_blank", tooltip="hinataother02a · текстовых команд: 608"];
-"hinataother02b" [label="hinataother02b", style="rounded,filled", URL="scripts/hinataother02b.md", target="_blank", tooltip="hinataother02b · текстовых команд: 305"];
-"hinataother02c" [label="hinataother02c", style="rounded,filled", URL="scripts/hinataother02c.md", target="_blank", tooltip="hinataother02c · текстовых команд: 565"];
-"hinataother03a" [label="hinataother03a", style="rounded,filled", URL="scripts/hinataother03a.md", target="_blank", tooltip="hinataother03a · текстовых команд: 390"];
+"hinataother01a" [label="hinataother01a", style="rounded,filled", fillcolor="#c5e898", URL="scripts/hinataother01a.md", target="_blank", tooltip="hinataother01a · текстовых команд: 484"];
+"hinataother01b" [label="hinataother01b", style="rounded,filled", fillcolor="#c5e898", URL="scripts/hinataother01b.md", target="_blank", tooltip="hinataother01b · текстовых команд: 353"];
+"hinataother02a" [label="hinataother02a", style="rounded,filled", fillcolor="#c5e898", URL="scripts/hinataother02a.md", target="_blank", tooltip="hinataother02a · текстовых команд: 608"];
+"hinataother02b" [label="hinataother02b", style="rounded,filled", fillcolor="#c5e898", URL="scripts/hinataother02b.md", target="_blank", tooltip="hinataother02b · текстовых команд: 305"];
+"hinataother02c" [label="hinataother02c", style="rounded,filled", fillcolor="#c5e898", URL="scripts/hinataother02c.md", target="_blank", tooltip="hinataother02c · текстовых команд: 565"];
+"hinataother03a" [label="hinataother03a", style="rounded,filled", fillcolor="#c5e898", URL="scripts/hinataother03a.md", target="_blank", tooltip="hinataother03a · текстовых команд: 390"];
 }
 subgraph cluster_8 {
 label="hotaru"; fontsize=14; style="rounded,filled"; color="#d9e3ed"; fillcolor="#e9f1fb"; margin=16;
@@ -231,15 +231,15 @@ label="otoha_after"; fontsize=14; style="rounded,filled"; color="#d9e3ed"; fillc
 subgraph cluster_15 {
 label="re — продолжения"; fontsize=14; style="rounded,filled"; color="#d9e3ed"; fillcolor="#fcf2e7"; margin=16;
 "re_00_hayami" [label="re_00_hayami", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_00_hayami.md", target="_blank", tooltip="re_00_hayami · текстовых команд: 321"];
-"re_00_hinata" [label="re_00_hinata", style="rounded,filled", URL="scripts/re_00_hinata.md", target="_blank", tooltip="re_00_hinata · текстовых команд: 321"];
+"re_00_hinata" [label="re_00_hinata", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_00_hinata.md", target="_blank", tooltip="re_00_hinata · текстовых команд: 321"];
 "re_hayami_01a" [label="re_hayami_01a", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_hayami_01a.md", target="_blank", tooltip="re_hayami_01a · текстовых команд: 749"];
 "re_hayami_02a" [label="re_hayami_02a", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_hayami_02a.md", target="_blank", tooltip="re_hayami_02a · текстовых команд: 869"];
 "re_hayami_02b" [label="re_hayami_02b", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_hayami_02b.md", target="_blank", tooltip="re_hayami_02b · текстовых команд: 593"];
 "re_hayami_03a" [label="re_hayami_03a", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_hayami_03a.md", target="_blank", tooltip="re_hayami_03a · текстовых команд: 848"];
-"re_hinata_01a" [label="re_hinata_01a", style="rounded,filled", URL="scripts/re_hinata_01a.md", target="_blank", tooltip="re_hinata_01a · текстовых команд: 619"];
-"re_hinata_01b" [label="re_hinata_01b", style="rounded,filled", URL="scripts/re_hinata_01b.md", target="_blank", tooltip="re_hinata_01b · текстовых команд: 549"];
-"re_hinata_02a" [label="re_hinata_02a", style="rounded,filled", URL="scripts/re_hinata_02a.md", target="_blank", tooltip="re_hinata_02a · текстовых команд: 931"];
-"re_hinata_03a" [label="re_hinata_03a", style="rounded,filled", URL="scripts/re_hinata_03a.md", target="_blank", tooltip="re_hinata_03a · текстовых команд: 687"];
+"re_hinata_01a" [label="re_hinata_01a", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_hinata_01a.md", target="_blank", tooltip="re_hinata_01a · текстовых команд: 619"];
+"re_hinata_01b" [label="re_hinata_01b", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_hinata_01b.md", target="_blank", tooltip="re_hinata_01b · текстовых команд: 549"];
+"re_hinata_02a" [label="re_hinata_02a", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_hinata_02a.md", target="_blank", tooltip="re_hinata_02a · текстовых команд: 931"];
+"re_hinata_03a" [label="re_hinata_03a", style="rounded,filled", fillcolor="#c5e898", URL="scripts/re_hinata_03a.md", target="_blank", tooltip="re_hinata_03a · текстовых команд: 687"];
 "re_otoha_01a" [label="re_otoha_01a", style="rounded,filled", fillcolor="#d1c4e9", URL="scripts/re_otoha_01a.md", target="_blank", tooltip="re_otoha_01a · текстовых команд: 670"];
 "re_otoha_01b" [label="re_otoha_01b", style="rounded,filled", fillcolor="#d1c4e9", URL="scripts/re_otoha_01b.md", target="_blank", tooltip="re_otoha_01b · текстовых команд: 529"];
 "re_otoha_01c" [label="re_otoha_01c", style="rounded,filled", fillcolor="#d1c4e9", URL="scripts/re_otoha_01c.md", target="_blank", tooltip="re_otoha_01c · текстовых команд: 453"];

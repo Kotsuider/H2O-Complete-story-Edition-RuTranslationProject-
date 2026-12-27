@@ -1,0 +1,17 @@
+[package]
+name = "h2o-rebuilder"
+version = "1.0.0"
+edition = "2024"
+[[bin]]
+name = "H2ORebuilder"
+path = "src/main.rs"
+[dependencies]
+anyhow = "1"
+encoding_rs = "0.8"
+serde_json = "1"
+regex = "1"
+zip = {version="4",default-features=false,features=["deflate-flate2-zlib-rs"]}
+sha2 = "0.10"
+[profile.release]
+strip=true
+opt-level="s"

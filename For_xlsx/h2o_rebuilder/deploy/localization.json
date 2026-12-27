@@ -1,0 +1,39 @@
+{
+  "active": false,
+  "local_package": "TrnTools/Translation.zip",
+  "marker": ".h2o_translation/state.json",
+  "install_command": "& './TrnTools/Rebuild-Translation.ps1'",
+  "rebuild_command": "& './TrnTools/Rebuild-Translation.ps1' -RestoreSettings",
+  "tooltip": "Установленные изменения перевода. Выберите «Инструменты и фиксы», чтобы изменить их.",
+  "options": [
+    {
+      "label": "Убрать именные суффиксы",
+      "field": "remove_suffixes",
+      "value": true,
+      "argument": "-NoSuffixes",
+      "examples": [
+        {"caption":"С суффиксами", "file":"suffix_on.png"},
+        {"caption":"Без суффиксов", "file":"suffix_off.png"}
+      ]
+    },
+    {
+      "label": "Убрать склейку строк",
+      "description": "Строки что в японском оригинале, что в английском переводе, имеют специфичные переносы. В этом переводе была проделана работа по объединению таких строк для красоты и удобства чтения, некоторые такие переносы специально сохранены, если они имеют контекстную важность (по типу пауз). При желании вы можете вернуть переносы обратно.",
+      "field": "disable_scr",
+      "value": true,
+      "argument": "-NoScr",
+      "examples": [
+        {"caption":"Со склейкой", "file":"scr_0084.png", "region":[804,44,800,600]},
+        {"caption":"Без склейки", "file":"scr_0084.png", "region":[0,44,800,600]}
+      ]
+    },
+    {
+      "label": "Использовать старый перевод с английского во всей новелле",
+      "field": "translation",
+      "value": "English",
+      "argument": "-Translation English",
+      "reset_others": true,
+      "description": "Часть веток переведена заново с японского. Эта настройка возвращает старый перевод с английского во всей новелле. При смене перевода первые две настройки сбрасываются. Их можно включить снова перед применением."
+    }
+  ]
+}

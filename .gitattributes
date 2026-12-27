@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+/TrnTools/Rebuild-Translation.ps1 -text
+/patch/*.arc -text
+/TrnTools/config_migrations.json -text
+/For_xlsx/h2o_rebuilder/deploy/Rebuild-Translation.ps1 -text

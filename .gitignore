@@ -128,3 +128,15 @@ BGIError.txt
 /BACKUP_MOVIES_ARC
 bgi_lav_hook.log
 /For_xlsx/tests
+/.h2o_translation/
+!/patch/data00500.arc
+!/patch/data00550.arc
+!/patch/data00600.arc
+!/patch/data00650.arc
+!/patch/data00700.arc
+!/patch/data00750.arc
+!/patch/data00800.arc
+!/patch/data00850.arc
+!/patch/data00900.arc
+/TrnTools/config.schema-*.bak
+/TrnTools/config.migration.tmp
