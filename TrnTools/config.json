@@ -1,5 +1,5 @@
 {
-  "version": "0.9.1",
+  "version": "0.9.2",
   "game_title": "H2O ~Footprints in the Sand~ √after and another",
   "check_process": "BGI.exe",
   "manifest_url": "https://raw.githubusercontent.com/Kotsuider/H2O-Complete-story-Edition-RuTranslationProject-/main/TrnTools/manifest.json",
@@ -40,7 +40,7 @@
   "localization": {
     "active": false,
     "local_package": "TrnTools/Translation.zip",
-    "marker": ".h2o_translation/state.json",
+    "marker": "TrnTools/.h2o_translation/state.json",
     "install_command": "& './TrnTools/Rebuild-Translation.ps1'",
     "rebuild_command": "& './TrnTools/Rebuild-Translation.ps1' -RestoreSettings",
     "tooltip": "Установленные изменения перевода. Выберите «Инструменты и фиксы», чтобы изменить их.",

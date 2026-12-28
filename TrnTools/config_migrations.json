@@ -2,7 +2,7 @@
     "steps":  [
                   {
                       "schema":  1,
-                      "version":  "0.9.1",
+                      "version":  "0.9.2",
                       "localization":  {
                                            "tooltip":  "Установленные изменения перевода. Выберите «Инструменты и фиксы», чтобы изменить их.",
                                            "options":  [
@@ -57,7 +57,7 @@
                   }
               ],
     "required":  {
-                     "TrnTools/Rebuild-Translation.ps1":  "cba27c1997c0d8c4a0a1135d54818c8b49dabbe6e0bd4cb059eaade6a197af85",
+                     "TrnTools/Rebuild-Translation.ps1":  "adcabe4884da250504e3d86dfae9006fd03ddd4619376133e86fa7c7406b2a75",
                      "TrnTools/Translation.zip":  "6857cd616dc27d292d7cc1a59434ae00aa59ea098460f4deba1239e85b9cd806",
                      "TrnTools/H2ORebuilder.exe":  "6f4e69d2f69bf96de892e1ea10104cbdc8974254d5e6653001b3ce74b289f1c9",
                      "TrnTools/suffix_off.png":  "1a7cfdb44149a77142271e2148bfb6ce0da43d6c7e903677b249f32de5a83974",

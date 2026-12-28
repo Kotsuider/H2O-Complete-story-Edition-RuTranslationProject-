@@ -1,7 +1,7 @@
 {
   "active": false,
   "local_package": "TrnTools/Translation.zip",
-  "marker": ".h2o_translation/state.json",
+  "marker": "TrnTools/.h2o_translation/state.json",
   "install_command": "& './TrnTools/Rebuild-Translation.ps1'",
   "rebuild_command": "& './TrnTools/Rebuild-Translation.ps1' -RestoreSettings",
   "tooltip": "Установленные изменения перевода. Выберите «Инструменты и фиксы», чтобы изменить их.",

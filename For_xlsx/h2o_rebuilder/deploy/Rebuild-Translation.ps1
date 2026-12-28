@@ -8,7 +8,8 @@ $root=Split-Path -Parent $PSScriptRoot
 $patch=Join-Path $root 'patch'
 $configFile=Join-Path $PSScriptRoot 'config.json'
 $nextConfig=Join-Path $PSScriptRoot 'config.migration.tmp'
-$store=Join-Path $root '.h2o_translation'
+$store=Join-Path $PSScriptRoot '.h2o_translation'
+$legacy=Join-Path $root '.h2o_translation'
 $marker=Join-Path $store 'state.json'
 $journal=Join-Path $store 'pending.json'
 $exe=Join-Path $PSScriptRoot 'H2ORebuilder.exe'
@@ -58,6 +59,15 @@ function Invoke-Builder($folder,$options){
     if(@(Get-ChildItem -LiteralPath $folder -File).Count -ne 199){throw 'Ожидалось 199 сценариев.'}
 }
 Assert-Closed
+if([IO.Directory]::Exists($legacy)){
+    if(([IO.File]::GetAttributes($legacy) -band [IO.FileAttributes]::ReparsePoint) -or
+       ([IO.File]::GetAttributes($PSScriptRoot) -band [IO.FileAttributes]::ReparsePoint)){throw 'Нельзя перенести настройки через ссылку.'}
+    if([IO.Directory]::Exists($store)){throw 'Обнаружены две папки .h2o_translation. Проверьте настройки перед пересборкой.'}
+    if([IO.File]::Exists("$legacy\switch.lock")){
+        [IO.File]::Open("$legacy\switch.lock",'Open','ReadWrite','None').Dispose()
+    }
+    [IO.Directory]::Move($legacy,$store)
+}
 foreach($folder in $store,$patch){
     $item=[IO.Directory]::CreateDirectory($folder)
     if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Ссылка вместо папки: $folder"}
